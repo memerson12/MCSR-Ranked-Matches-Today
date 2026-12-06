@@ -233,8 +233,8 @@ The `draftout.js` route fetches the Draftout stats API and returns competitive m
 
 ### Endpoints
 
-- `GET /api/draftout/leaderboard`: Returns the Draftout Elo leaderboard.
-- `GET /api/draftout/leaderboard?top=3`: Returns only the first `top` leaderboard players. `top` must be a positive integer.
+- `GET /api/draftout/leaderboard`: Returns up to 100 players from the Draftout Elo leaderboard.
+- `GET /api/draftout/leaderboard?top=3`: Returns up to `top` leaderboard players. `top` must be a positive integer. Requests above 100 fetch additional pages.
 - `GET /api/draftout?username=Feinberg`: Returns the player's current Draftout Elo, rank, and overall competitive record with no timeframe match counts.
 - `GET /api/draftout?username=Feinberg&timeframe=1%20hour%20and%205%20minutes`: Returns the player's Draftout competitive match stats since the stream uptime start.
 - `GET /api/draftout/widget?username=Feinberg`: Returns Draftout stats formatted for the OBS widget.
@@ -314,7 +314,7 @@ The `draftout.js` route fetches the Draftout stats API and returns competitive m
 }
 ```
 
-If `top` is invalid, `/api/draftout/leaderboard` returns `400`. If `username` is missing, `/api/draftout` and `/api/draftout/widget` return `400`. If the player is not found, they return `404`.
+If `top` is invalid, `/api/draftout/leaderboard` returns `400`. The stats, widget, and winstreak endpoints return `400` for a missing `username` and `404` for an unknown player.
 
 ## Draftout OBS Widget
 

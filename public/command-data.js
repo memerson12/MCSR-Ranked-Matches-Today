@@ -263,10 +263,10 @@ window.COMMAND_CATALOG = [
     trigger: "!lb",
     description: "The top three players on the Draftout Elo leaderboard.",
     example:
-      "Draftout top 3: #1 PlayerOne - Guardian - 1820 Elo | #2 PlayerTwo - Master - 1794 Elo | #3 PlayerThree - Master - 1761 Elo",
+      "Draftout top 3: #1 PlayerOne - 1820 Elo | #2 PlayerTwo - 1794 Elo | #3 PlayerThree - 1761 Elo",
     commands: {
       fossabot:
-        "$(eval r=$(customapi https://mcsr-stats.memerson.xyz/api/draftout/leaderboard?top=3); `Draftout top 3: #${r[0]['placement']} ${r[0]['username']} - ${r[0]['rank']} - ${r[0]['elo']} Elo | #${r[1]['placement']} ${r[1]['username']} - ${r[1]['rank']} - ${r[1]['elo']} Elo | #${r[2]['placement']} ${r[2]['username']} - ${r[2]['rank']} - ${r[2]['elo']} Elo`)",
+        "$(eval r=$(customapi https://mcsr-stats.memerson.xyz/api/draftout/leaderboard?top=3); r.error ? r.error : r.length ? `Draftout top 3: ${r.map(p => `#${p.rank} ${p.username} - ${p.elo} Elo`).join(' | ')}` : 'Draftout leaderboard is empty')",
     },
   },
   {

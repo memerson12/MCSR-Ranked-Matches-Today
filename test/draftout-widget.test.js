@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import {
   draftoutWidgetCacheKey,
   fetchDraftoutWidgetPages,
@@ -253,6 +254,14 @@ test("widget pagination continues to the latest loss when streak is needed", asy
   assert.deepEqual(fetchedPages, [1, 2]);
 });
 
+test("widget pagination returns no data when the player is not found", async () => {
+  const result = await fetchDraftoutWidgetPages("UnknownPlayer", 6, {
+    fetchPage: async () => null,
+  });
+
+  assert.deepEqual(result, []);
+});
+
 test("compact and expanded widget templates render the shared rank badge", () => {
   const compactTemplate = htmlBetween(
     "function compactTemplate(data)",
@@ -271,6 +280,19 @@ test("widget templates use ungrouped elo formatting", () => {
   assert.match(widgetHtml, /function formatElo\(value\)/);
   assert.doesNotMatch(widgetHtml, /toLocaleString/);
   assert.doesNotMatch(widgetHtml, /formatNumber\(data\.currentElo\)/);
+});
+
+test("widget shows a dash for missing elo and preserves an actual zero", () => {
+  const formatter = htmlBetween(
+    "function formatElo(value)",
+    "function formatDelta(value)"
+  );
+  const formatElo = runInNewContext(`${formatter}\nformatElo`);
+
+  assert.equal(formatElo(null), "-");
+  assert.equal(formatElo(undefined), "-");
+  assert.equal(formatElo(0), "0");
+  assert.equal(formatElo(1705), "1705");
 });
 
 test("compact widget renders current win streak between WLD and session", () => {

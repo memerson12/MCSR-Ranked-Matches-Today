@@ -18,6 +18,7 @@ const router = express.Router();
 const DRAFTOUT_API_BASE_URL = "https://draftoutmc.com/api/stats";
 const DRAFTOUT_FILTER = "competitive";
 const DRAFTOUT_LEADERBOARD_METRIC = "elo";
+const DRAFTOUT_LEADERBOARD_PAGE_SIZE = 100;
 const MAX_DRAFTOUT_PAGES = 50;
 const DEFAULT_WIDGET_GAP_HOURS = 6;
 const DEFAULT_WIDGET_REFRESH_SECONDS = 30;
@@ -30,7 +31,7 @@ const draftoutWidgetCache = createAsyncLruCache({
 });
 
 router.get("/leaderboard", async (req, res) => {
-  prepareDraftoutRouteContext(req, res, "leaderboard");
+  const { signal } = prepareDraftoutRouteContext(req, res, "leaderboard");
 
   const top = getSingleQueryValue(req.query.top);
 
@@ -39,11 +40,11 @@ router.get("/leaderboard", async (req, res) => {
   }
 
   try {
-    const leaderboard = await fetchDraftoutLeaderboard(top);
-
-    res.status(200).json(summarizeDraftoutLeaderboard(leaderboard));
+    res.status(200).json(await fetchDraftoutLeaderboard(top, signal));
   } catch (error) {
-    res.status(502).json({ error: error.message });
+    if (!signal?.aborted) {
+      res.status(502).json({ error: error.message });
+    }
   }
 });
 
@@ -247,25 +248,41 @@ router.get("/winstreak", async (req, res) => {
   }
 });
 
-async function fetchDraftoutLeaderboard(top) {
+async function fetchDraftoutLeaderboard(top, signal) {
+  const count = top === null ? DRAFTOUT_LEADERBOARD_PAGE_SIZE : Number(top);
+  const limit = Math.min(count, DRAFTOUT_LEADERBOARD_PAGE_SIZE);
   const searchParams = new URLSearchParams({
     metric: DRAFTOUT_LEADERBOARD_METRIC,
+    limit: String(limit),
   });
+  const rows = [];
+  let page = 1;
+  let totalPages = 1;
 
-  if (top !== null) {
-    searchParams.set("limit", top);
+  while (page <= totalPages && rows.length < count) {
+    searchParams.set("page", String(page));
+    const response = await recordUpstreamRequest(
+      { upstream: "draftout", operation: "fetch_leaderboard" },
+      () =>
+        fetch(`${DRAFTOUT_API_BASE_URL}?${searchParams.toString()}`, { signal }),
+    );
+
+    if (!response.ok) {
+      throw new Error(`Draftout leaderboard returned ${response.status}`);
+    }
+
+    const leaderboard = await response.json();
+    if (!Array.isArray(leaderboard?.rows) || leaderboard.rows.length === 0) {
+      break;
+    }
+    rows.push(...leaderboard.rows);
+    totalPages = Number.isSafeInteger(leaderboard.totalPages)
+      ? leaderboard.totalPages
+      : 1;
+    page++;
   }
 
-  const response = await recordUpstreamRequest(
-    { upstream: "draftout", operation: "fetch_leaderboard" },
-    () => fetch(`${DRAFTOUT_API_BASE_URL}?${searchParams.toString()}`),
-  );
-
-  if (!response.ok) {
-    throw new Error(`Draftout leaderboard returned ${response.status}`);
-  }
-
-  return response.json();
+  return summarizeDraftoutLeaderboard({ rows: rows.slice(0, count) });
 }
 
 async function fetchDraftoutStatPages(username, startDate, options = {}) {
@@ -371,6 +388,9 @@ async function fetchDraftoutPages(username, options = {}) {
 
     setAbortStage?.(stage);
     const page = await fetchPage(username, pageNumber, { signal });
+    if (page === null) {
+      return [];
+    }
     pages.push(page);
 
     if (shouldStop?.({ page, pages, pageNumber }) === true) {
@@ -543,6 +563,10 @@ async function fetchDraftoutStatPage(username, page, options = {}) {
     { upstream: "draftout", operation: "fetch_stats" },
     () => fetch(url, { signal }),
   );
+
+  if (response.status === 404) {
+    return null;
+  }
 
   if (!response.ok) {
     throw new Error(`Draftout stats returned ${response.status}`);

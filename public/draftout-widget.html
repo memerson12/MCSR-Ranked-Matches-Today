@@ -814,6 +814,7 @@
       }
 
       function formatElo(value) {
+        if (value == null) return "-";
         const numeric = Number(value);
         return Number.isFinite(numeric) ? String(Math.trunc(numeric)) : "-";
       }
