@@ -253,7 +253,7 @@ window.COMMAND_CATALOG = [
         {
           "name": "top",
           "requirement": "Optional",
-          "description": "Positive integer. Omit to return the full leaderboard; the chat command uses 3.",
+          "description": "Positive integer. Omit to return up to 100 players. The chat command asks for 3.",
           "default": "3"
         }
       ]
