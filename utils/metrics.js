@@ -147,6 +147,8 @@ function routeLabelFor(req) {
   if (req.path === "/api/axolotls/stats") return "/api/axolotls/stats";
   if (req.path === "/api/axolotls") return "/api/axolotls";
   if (req.path === "/api/matches") return "/api/matches";
+  if (req.path === "/api/tandem") return "/api/tandem";
+  if (req.path === "/api/tandem/leaderboard") return "/api/tandem/leaderboard";
   if (req.path === "/api/world_records") return "/api/world_records";
   if (req.path === "/api/draftout") return "/api/draftout";
   if (req.path === "/api/draftout/leaderboard") {

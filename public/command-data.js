@@ -270,6 +270,44 @@ window.COMMAND_CATALOG = [
     },
   },
   {
+    id: "tandem-today",
+    api: {
+      endpoint: "/api/tandem",
+      parameters: [
+        { name: "username", requirement: "Required", description: "Minecraft username or UUID.", default: "{{username}}" },
+        { name: "timeframe", requirement: "Required", description: "Stream uptime, e.g. '1 hour and 5 minutes'.", default: "12 hours" },
+      ],
+      note: "Fossabot supplies stream uptime automatically. Matches are counted by start time.",
+    },
+    category: "Tandem",
+    name: "Stream stats",
+    trigger: "!today",
+    description: "Rated Duos points change and record since the stream started.",
+    example: "{{username}}'s Tandem stats since stream start - Elo: +42 | Record: 4 W - 1 L - 0 D",
+    commands: {
+      fossabot:
+        "$(eval r=$(customapi https://mcsr-stats.memerson.xyz/api/tandem?timeframe=$(urlencode $(uptime))&username={{username}}); r.error ? r.error : `${r.username}'s Tandem stats since stream start - Elo: ${r.totalPointsChange > 0 ? '+' : ''}${r.totalPointsChange} | Record: ${r.wonMatchesCount} W - ${r.lossMatchesCount} L - ${r.drawCount} D`)",
+    },
+  },
+  {
+    id: "tandem-leaderboard",
+    api: {
+      endpoint: "/api/tandem/leaderboard",
+      parameters: [
+        { name: "top", requirement: "Optional", description: "Number of players, from 1 to 100. Defaults to 3.", default: "3" },
+      ],
+    },
+    category: "Tandem",
+    name: "Leaderboard",
+    trigger: "!lb",
+    description: "The top three players on the Tandem Duos leaderboard.",
+    example: "Tandem Duos top 3: #1 PlayerOne (Wither) | #2 PlayerTwo (Wither) | #3 PlayerThree (Wither)",
+    commands: {
+      fossabot:
+        "$(eval r=$(customapi https://mcsr-stats.memerson.xyz/api/tandem/leaderboard?top=3); r.error ? r.error : r.length ? `Tandem Duos top 3: ${r.map(p => `#${p.rank} ${p.username} (${p.tier}${p.division == null ? '' : ' ' + p.division})`).join(' | ')}` : 'Tandem Duos leaderboard is empty')",
+    },
+  },
+  {
     id: "world-records",
     api: {
       "endpoint": "/api/world_records",

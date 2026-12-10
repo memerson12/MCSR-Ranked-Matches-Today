@@ -107,7 +107,7 @@
       <section id="commands" aria-live="polite"></section>
       <footer>MCSR Stats · <a href="/">Home</a> · <a href="https://github.com/memerson12/MCSR-Ranked-Matches-Today" target="_blank" rel="noreferrer">GitHub</a> · Discord: memerson_</footer>
     </main>
-    <script src="/command-data.js?v=draftout-leaderboard"></script>
+    <script src="/command-data.js?v=tandem-today-output"></script>
     <script src="/command-api.js?v=api-details-2"></script>
     <script>
       const usernameInput = document.querySelector("#username");
@@ -203,7 +203,7 @@
       function render() {
         const username = usernameInput.value.trim();
         document.querySelector("#count").textContent = `${window.COMMAND_CATALOG.length} Fossabot commands`;
-        const groups = ["Ranked", "AA", "Draftout", "Misc"];
+        const groups = ["Ranked", "Tandem", "AA", "Draftout", "Misc"];
         container.innerHTML = groups.map((group) => {
           const items = window.COMMAND_CATALOG.filter((item) => item.category === group);
           if (!items.length) return "";

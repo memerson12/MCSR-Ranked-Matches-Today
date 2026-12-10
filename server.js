@@ -9,6 +9,7 @@ import matchesRouter from "./routes/matches.js";
 import axolotlsRouter from "./routes/axolotls.js";
 import worldRecordsRouter from "./routes/world_records.js";
 import draftoutRouter from "./routes/draftout.js";
+import tandemRouter from "./routes/tandem.js";
 import aaStatsRouter from "./routes/aaStats.js";
 import aaPbsRouter from "./routes/aaPbs.js";
 import { trace } from "@opentelemetry/api";
@@ -56,6 +57,7 @@ app.use("/api/aa/pbs", aaPbsRouter);
 app.use("/api/axolotls", axolotlsRouter);
 app.use("/api/world_records", worldRecordsRouter);
 app.use("/api/draftout", draftoutRouter);
+app.use("/api/tandem", tandemRouter);
 
 app.get("/health", (req, res) => {
   const healthcheck = {

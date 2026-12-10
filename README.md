@@ -17,7 +17,7 @@ one field must be selected to copy an AA command. These selections affect chat
 formatting only; the API explorer still displays the full response.
 
 Category headings are shareable links, such as `/commands.html#aa`,
-`/commands.html#ranked`, `/commands.html#draftout`, and `/commands.html#misc`.
+`/commands.html#ranked`, `/commands.html#tandem`, `/commands.html#draftout`, and `/commands.html#misc`.
 
 Every command on `/commands.html` has an **API response & parameters** dropdown.
 It documents the endpoint and supported query parameters, with editable request
@@ -34,6 +34,13 @@ weekly-race section fetches the external MCSR Ranked API directly.
 Axolotl requests record a roll, so its dropdown does not fetch automatically.
 Use **Roll and load response** to create a roll and see the returned emote name.
 Browser rolls without bot identity headers are recorded as anonymous.
+
+## MCSR Tandem commands
+
+- `!today` shows points gained or lost and the win–loss–draw record in completed rated Duos matches that started during the stream. `GET /api/tandem?username=Feinberg&timeframe=12+hours` accepts a Minecraft username or UUID. The bot fills in the uptime when the command runs.
+- `!lb` shows the top three Duos players and their tiers. `GET /api/tandem/leaderboard?top=3` returns each player's rank, username, tier, division, and progress. The `top` parameter accepts 1–100 and defaults to 3.
+
+Both commands are available under Tandem on `/commands.html#tandem` and use the [public Tandem API](https://api.mcsrtandem.com/).
 
 ## World Records Fetching
 
