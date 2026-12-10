@@ -266,7 +266,7 @@ window.COMMAND_CATALOG = [
       "Draftout top 3: #1 PlayerOne - 1820 Elo | #2 PlayerTwo - 1794 Elo | #3 PlayerThree - 1761 Elo",
     commands: {
       fossabot:
-        "$(eval r=$(customapi https://mcsr-stats.memerson.xyz/api/draftout/leaderboard?top=3); r.error ? r.error : r.length ? `Draftout top 3: ${r.map(p => `#${p.rank} ${p.username} - ${p.elo} Elo`).join(' | ')}` : 'Draftout leaderboard is empty')",
+        "$(eval \"var r=$(customapi https://mcsr-stats.memerson.xyz/api/draftout/leaderboard?top=3); r.error ? r.error : r.length ? 'Draftout top 3: ' + r.map(function(p) { return '#' + p.rank + ' ' + p.username + ' - ' + p.elo + ' Elo'; }).join(' | ') : 'Draftout leaderboard is empty'\")",
     },
   },
   {
@@ -304,7 +304,7 @@ window.COMMAND_CATALOG = [
     example: "Tandem Duos top 3: #1 PlayerOne (Wither) | #2 PlayerTwo (Wither) | #3 PlayerThree (Wither)",
     commands: {
       fossabot:
-        "$(eval r=$(customapi https://mcsr-stats.memerson.xyz/api/tandem/leaderboard?top=3); r.error ? r.error : r.length ? `Tandem Duos top 3: ${r.map(p => `#${p.rank} ${p.username} (${p.tier}${p.division == null ? '' : ' ' + p.division})`).join(' | ')}` : 'Tandem Duos leaderboard is empty')",
+        "$(eval \"var r=$(customapi https://mcsr-stats.memerson.xyz/api/tandem/leaderboard?top=3); r.error ? r.error : r.length ? 'Tandem Duos top 3: ' + r.map(function(p) { return '#' + p.rank + ' ' + p.username + ' (' + p.tier + (p.division == null ? '' : ' ' + p.division) + ')'; }).join(' | ') : 'Tandem Duos leaderboard is empty'\")",
     },
   },
   {
